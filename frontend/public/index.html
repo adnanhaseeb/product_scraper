@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Scraper Web App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <main class="app-shell">
+      <section class="hero">
+        <p class="kicker">Node.js + FastAPI</p>
+        <h1>Product Scraper Web App</h1>
+        <p class="subtitle">Paste a listing or product URL. The backend runs with auto mode, fast listing enabled, and a default cap of 50 products.</p>
+      </section>
+
+      <section class="panel">
+        <form id="scrape-form" class="scrape-form">
+          <label for="url">URL</label>
+          <div class="input-row">
+            <input id="url" name="url" type="url" required placeholder="https://www.amazon.com/s?k=gaming" />
+            <button type="submit" id="submit-btn">Scrape</button>
+          </div>
+        </form>
+
+        <div class="status-row">
+          <span id="status-badge" class="badge idle">Idle</span>
+          <span id="status-text">Ready to scrape.</span>
+        </div>
+      </section>
+
+      <section class="panel results">
+        <div class="results-head">
+          <h2>Results</h2>
+          <span id="result-count">0 products</span>
+        </div>
+        <p id="saved-path" class="saved-path"></p>
+        <div id="result-list" class="result-list"></div>
+      </section>
+    </main>
+
+    <script src="/config.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

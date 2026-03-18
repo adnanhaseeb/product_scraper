@@ -1,0 +1,14 @@
+{
+  "name": "product-scraper-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js frontend for Product Scraper",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
