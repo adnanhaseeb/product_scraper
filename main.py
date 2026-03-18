@@ -30,8 +30,7 @@ DEFAULT_MODE = "auto"
 DEFAULT_FORMAT = "json"
 DEFAULT_OUTPUT_DIR = "output"
 DEFAULT_MAX_PAGES: Optional[int] = None
-DEFAULT_MAX_PRODUCTS = 50
-DEFAULT_USE_BROWSER = False
+DEFAULT_MAX_PRODUCTS = 10
 DEFAULT_FAST_LISTING = True
 
 
@@ -144,7 +143,6 @@ def _run_scrape_flow(filename: Optional[str] = None) -> None:
     output_dir = DEFAULT_OUTPUT_DIR
     max_pages = DEFAULT_MAX_PAGES
     max_products = DEFAULT_MAX_PRODUCTS
-    use_browser = DEFAULT_USE_BROWSER
     fast_listing = DEFAULT_FAST_LISTING
 
     parsed = urlparse(url)
@@ -155,7 +153,7 @@ def _run_scrape_flow(filename: Optional[str] = None) -> None:
     logging.getLogger("scraper.engine").setLevel(logging.ERROR)
 
     products = []
-    scraper = Scraper(use_browser=use_browser)
+    scraper = Scraper()
 
     try:
         if mode == "listing":

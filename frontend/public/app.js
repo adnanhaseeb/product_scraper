@@ -1,5 +1,6 @@
 const form = document.getElementById('scrape-form');
 const urlInput = document.getElementById('url');
+const maxProductsInput = document.getElementById('max-products');
 const submitBtn = document.getElementById('submit-btn');
 const statusBadge = document.getElementById('status-badge');
 const statusText = document.getElementById('status-text');
@@ -91,6 +92,12 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
+  const maxProducts = Number.parseInt(maxProductsInput.value, 10);
+  if (Number.isNaN(maxProducts) || maxProducts < 1 || maxProducts > 200) {
+    setStatus('error', 'Max Products must be between 1 and 200.');
+    return;
+  }
+
   submitBtn.disabled = true;
   setStatus('working', 'Scraping in progress...');
   resultList.innerHTML = '';
@@ -105,9 +112,8 @@ form.addEventListener('submit', async (event) => {
       },
       body: JSON.stringify({
         url,
-        max_products: 50,
-        fast_listing: true,
-        use_browser: false
+        max_products: maxProducts,
+        fast_listing: true
       })
     });
 

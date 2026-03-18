@@ -27,7 +27,7 @@ def health() -> dict[str, str]:
 @app.post("/api/scrape", response_model=ScrapeResponse)
 def scrape(payload: ScrapeRequest) -> ScrapeResponse:
     try:
-        scraper = Scraper(use_browser=payload.use_browser)
+        scraper = Scraper()
         products = list(
             scraper.scrape_auto_stream(
                 str(payload.url),

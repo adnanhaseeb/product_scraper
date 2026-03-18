@@ -2,7 +2,6 @@ from typing import Generator, Optional
 from bs4 import BeautifulSoup
 
 from scraper.config.loader import ConfigLoader
-from scraper.core.http_client import HTTPClient
 from scraper.core.browser_client import BrowserClient
 from scraper.core.models import Product
 from scraper.core.parser import ProductParser
@@ -15,34 +14,26 @@ class Scraper:
     """
     Main orchestrator. Auto-detects site config from URL, then scrapes
     either a single product page or a full listing with pagination.
-    Supports both HTTP and Selenium browser modes.
+    Uses Selenium browser mode for all requests.
     """
 
-    def __init__(self, sites_dir: Optional[str] = None, use_browser: bool = False) -> None:
+    def __init__(self, sites_dir: Optional[str] = None) -> None:
         self._loader = ConfigLoader(sites_dir)
         self._sites_dir = sites_dir
-        self._use_browser = use_browser
 
     def _get_soup(self, url: str, config: dict) -> BeautifulSoup:
-        """Get BeautifulSoup from URL using HTTP or browser."""
-        if self._use_browser:
-            browser = BrowserClient(headless=True, wait_time=10)
-            listing_selector = config.get("listing", {}).get("product_links", [])
-            wait_sel = listing_selector[0] if listing_selector else None
-            soup = browser.get_page(url, wait_selector=wait_sel)
-            browser.close()
-            return soup
-        else:
-            client = HTTPClient(rate_limit_config=config.get("rate_limit", {}))
-            response = client.get(url, extra_headers=config.get("headers", {}))
-            client.close()
-            return BeautifulSoup(response.text, "lxml")
+        """Get BeautifulSoup from URL using browser rendering."""
+        browser = BrowserClient(headless=True, wait_time=10)
+        listing_selector = config.get("listing", {}).get("product_links", [])
+        wait_sel = listing_selector[0] if listing_selector else None
+        soup = browser.get_page(url, wait_selector=wait_sel)
+        browser.close()
+        return soup
 
     def scrape_product(self, url: str) -> Product:
         """Scrape a single product detail page."""
         site_name, config = self._loader.load_for_url(url)
-        mode = "browser" if self._use_browser else "http"
-        logger.info(f"Site detected: [bold]{site_name}[/bold] | Scraping product ({mode})")
+        logger.info(f"Site detected: [bold]{site_name}[/bold] | Scraping product (browser)")
 
         soup = self._get_soup(url, config)
         parser = ProductParser(config)
@@ -69,8 +60,7 @@ class Scraper:
         max_p = max_pages or listing_cfg.get("pagination", {}).get("max_pages", 10)
         parser = ProductParser(config)
 
-        mode = "browser" if self._use_browser else "http"
-        logger.info(f"Site detected: [bold]{site_name}[/bold] | Scraping listing ({mode})")
+        logger.info(f"Site detected: [bold]{site_name}[/bold] | Scraping listing (browser)")
 
         current_url: Optional[str] = url
         page = 1
@@ -146,26 +136,7 @@ class Scraper:
 
         logger.info(f"Site detected: [bold]{site_name}[/bold] | Auto-detecting page type")
 
-        try:
-            soup = self._get_soup(url, config)
-        except Exception as exc:
-            if not self._use_browser:
-                logger.info(
-                    "Initial HTTP fetch failed during auto-detect. Retrying with browser rendering."
-                )
-                try:
-                    browser_scraper = Scraper(sites_dir=self._sites_dir, use_browser=True)
-                    return browser_scraper.scrape(
-                        url,
-                        mode="auto",
-                        max_pages=max_pages,
-                        max_products=max_products,
-                        fast_mode=fast_mode,
-                    )
-                except Exception as browser_exc:
-                    logger.warning(f"Browser retry after auto-detect fetch failure failed: {browser_exc}")
-                    return []
-            raise exc
+        soup = self._get_soup(url, config)
 
         product_urls, _ = parser.parse_listing(soup, url)
 
@@ -187,21 +158,6 @@ class Scraper:
         if product.is_valid():
             return [product]
 
-        # In auto mode, do one browser retry when HTTP returns no usable data.
-        if not self._use_browser:
-            logger.info("No valid product data in HTTP mode. Retrying with browser rendering.")
-            try:
-                browser_scraper = Scraper(sites_dir=self._sites_dir, use_browser=True)
-                return browser_scraper.scrape(
-                    url,
-                    mode="auto",
-                    max_pages=max_pages,
-                    max_products=max_products,
-                    fast_mode=fast_mode,
-                )
-            except Exception as exc:
-                logger.warning(f"Browser retry failed: {exc}")
-
         return []
 
     def scrape_auto_stream(
@@ -217,22 +173,7 @@ class Scraper:
 
         logger.info(f"Site detected: [bold]{site_name}[/bold] | Auto-detecting page type")
 
-        try:
-            soup = self._get_soup(url, config)
-        except Exception as exc:
-            if not self._use_browser:
-                logger.info(
-                    "Initial HTTP fetch failed during auto-detect. Retrying with browser rendering."
-                )
-                browser_scraper = Scraper(sites_dir=self._sites_dir, use_browser=True)
-                yield from browser_scraper.scrape_auto_stream(
-                    url,
-                    max_pages=max_pages,
-                    max_products=max_products,
-                    fast_mode=fast_mode,
-                )
-                return
-            raise exc
+        soup = self._get_soup(url, config)
 
         product_urls, _ = parser.parse_listing(soup, url)
 
@@ -250,15 +191,4 @@ class Scraper:
         product.site_name = site_name
         if product.is_valid():
             yield product
-            return
-
-        if not self._use_browser:
-            logger.info("No valid product data in HTTP mode. Retrying with browser rendering.")
-            browser_scraper = Scraper(sites_dir=self._sites_dir, use_browser=True)
-            yield from browser_scraper.scrape_auto_stream(
-                url,
-                max_pages=max_pages,
-                max_products=max_products,
-                fast_mode=fast_mode,
-            )
 

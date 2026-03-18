@@ -81,6 +81,16 @@ body {
   gap: 10px;
 }
 
+.form-row {
+  margin-top: 12px;
+}
+
+.field-group {
+  display: grid;
+  gap: 8px;
+  max-width: 220px;
+}
+
 input[type="url"] {
   flex: 1;
   border-radius: 10px;
@@ -89,6 +99,15 @@ input[type="url"] {
   color: var(--text);
   padding: 12px;
   font-size: 1rem;
+}
+
+input[type="number"] {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(7, 11, 15, 0.6);
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 0.98rem;
 }
 
 button {
@@ -243,6 +262,10 @@ button:disabled {
 @media (max-width: 720px) {
   .input-row {
     flex-direction: column;
+  }
+
+  .field-group {
+    max-width: none;
   }
 
   button {
