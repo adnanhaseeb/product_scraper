@@ -30,6 +30,26 @@ class Scraper:
         browser.close()
         return soup
 
+    @staticmethod
+    def _needs_detail_enrichment(product: Product) -> bool:
+        return any(
+            not value
+            for value in (product.price, product.availability, product.brand, product.sku)
+        )
+
+    @staticmethod
+    def _merge_missing_fields(target: Product, source: Product) -> None:
+        if not target.price and source.price:
+            target.price = source.price
+        if not target.availability and source.availability:
+            target.availability = source.availability
+        if not target.brand and source.brand:
+            target.brand = source.brand
+        if not target.sku and source.sku:
+            target.sku = source.sku
+        if not target.asin and source.asin:
+            target.asin = source.asin
+
     def scrape_product(self, url: str) -> Product:
         """Scrape a single product detail page."""
         site_name, config = self._loader.load_for_url(url)
@@ -86,6 +106,14 @@ class Scraper:
                 listing_products = parser.parse_listing_cards(soup, current_url)
                 if listing_products:
                     for product in listing_products:
+                        if product.url and self._needs_detail_enrichment(product):
+                            try:
+                                detail_soup = self._get_soup(product.url, config)
+                                detail_product = parser.parse_product(detail_soup, product.url)
+                                self._merge_missing_fields(product, detail_product)
+                            except Exception as exc:
+                                logger.warning(f"Detail enrichment failed for {product.url}: {exc}")
+
                         product.site_name = site_name
                         yield product
                         yielded += 1

@@ -1,3 +1,4 @@
+import re
 from typing import Optional
 from bs4 import BeautifulSoup, Tag
 
@@ -30,6 +31,20 @@ class ProductParser:
     def parse_product(self, soup: BeautifulSoup, url: str) -> Product:
         cfg = self._cfg.get("product", {})
         img_attr = cfg.get("image_attribute", "src")
+        raw_sku = self._text(soup, cfg.get("sku", []))
+
+        # Normalize ASIN/SKU from common product-page patterns.
+        sku_value = raw_sku
+        if raw_sku:
+            m = re.search(r"([A-Z0-9]{10})", raw_sku)
+            if m:
+                sku_value = m.group(1)
+
+        if not sku_value:
+            m = re.search(r"/dp/([A-Z0-9]{10})", url)
+            if m:
+                sku_value = m.group(1)
+
         return Product(
             url=url,
             name=self._text(soup, cfg.get("name", [])),
@@ -39,7 +54,8 @@ class ProductParser:
             rating=self._text(soup, cfg.get("rating", [])),
             availability=self._text(soup, cfg.get("availability", [])),
             brand=self._text(soup, cfg.get("brand", [])),
-            sku=self._text(soup, cfg.get("sku", [])),
+            sku=sku_value,
+            asin=sku_value,
         )
 
     def parse_listing(
@@ -96,6 +112,11 @@ class ProductParser:
         rating_selectors: list[str] = fields_cfg.get("rating", [])
         availability_selectors: list[str] = fields_cfg.get("availability", [])
         brand_selectors: list[str] = fields_cfg.get("brand", [])
+        rating_count_selectors: list[str] = fields_cfg.get("rating_count", [])
+        bought_selectors: list[str] = fields_cfg.get("bought_in_past_month", [])
+        delivery_selectors: list[str] = fields_cfg.get("delivery", [])
+        ships_to_selectors: list[str] = fields_cfg.get("ships_to", [])
+        asin_selectors: list[str] = fields_cfg.get("asin", [])
         img_attr: str = fields_cfg.get("image_attribute", "src")
 
         products: list[Product] = []
@@ -109,14 +130,60 @@ class ProductParser:
 
             normalized_url = normalize_url(href, base_url) if href else base_url
 
+            # Extract ASIN from data-asin attribute
+            asin = None
+            if asin_selectors:
+                # Check if selector starts with @ for attribute extraction
+                if asin_selectors[0].startswith("@"):
+                    attr_name = asin_selectors[0][1:]  # Remove @ prefix
+                    asin = card.get(attr_name)
+                    if asin:
+                        asin = clean_text(str(asin))
+
+            # Fallback ASIN extraction from URL when attribute is missing.
+            if not asin and href:
+                m = re.search(r"/dp/([A-Z0-9]{10})", href)
+                if m:
+                    asin = m.group(1)
+
+            rating = self._text(card, rating_selectors)
+            if not rating:
+                rating_numeric = card.select_one("div[data-cy='reviews-block'] span.a-size-small.a-color-base")
+                rating = clean_text(rating_numeric.get_text()) if rating_numeric else None
+
+            rating_count = self._text(card, rating_count_selectors)
+            if not rating_count:
+                ratings_link = card.select_one("a[aria-label*='ratings']")
+                rating_count = clean_text(ratings_link.get("aria-label")) if ratings_link else None
+
+            bought_in_past_month = self._text(card, bought_selectors)
+            if not bought_in_past_month:
+                bought_tag = card.select_one("span:-soup-contains('bought in past month')")
+                bought_in_past_month = clean_text(bought_tag.get_text()) if bought_tag else None
+
+            delivery = self._text(card, delivery_selectors)
+            if not delivery:
+                delivery_tag = card.select_one("div.udm-primary-delivery-message")
+                delivery = clean_text(delivery_tag.get_text()) if delivery_tag else None
+
+            ships_to = self._text(card, ships_to_selectors)
+            if not ships_to:
+                ships_tag = card.select_one("span:-soup-contains('Ships to')")
+                ships_to = clean_text(ships_tag.get_text()) if ships_tag else None
+
             product = Product(
                 url=normalized_url,
                 name=self._text(card, name_selectors),
                 price=clean_price(self._text(card, price_selectors)),
                 image=self._attr(card, image_selectors, img_attr),
-                rating=self._text(card, rating_selectors),
+                rating=rating,
                 availability=self._text(card, availability_selectors),
                 brand=self._text(card, brand_selectors),
+                rating_count=rating_count,
+                bought_in_past_month=bought_in_past_month,
+                delivery=delivery,
+                ships_to=ships_to,
+                asin=asin,
             )
 
             if product.is_valid() and product.url not in seen_urls:

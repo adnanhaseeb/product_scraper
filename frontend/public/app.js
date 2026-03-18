@@ -50,8 +50,12 @@ function renderProducts(products, jsonPath) {
     meta.className = 'meta-grid';
     meta.appendChild(createMeta('Price', item.price));
     meta.appendChild(createMeta('Rating', item.rating));
+    meta.appendChild(createMeta('Count', item.rating_count));
+    meta.appendChild(createMeta('Bought', item.bought_in_past_month));
+    meta.appendChild(createMeta('Delivery', item.delivery));
+    meta.appendChild(createMeta('Ships to', item.ships_to));
+    meta.appendChild(createMeta('ASIN', item.asin));
     meta.appendChild(createMeta('Brand', item.brand));
-    meta.appendChild(createMeta('Availability', item.availability));
 
     const footer = document.createElement('div');
     footer.className = 'product-footer';

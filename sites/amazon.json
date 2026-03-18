@@ -18,7 +18,10 @@
       "span.a-price > span.a-offscreen",
       "span#priceblock_ourprice",
       "span#priceblock_dealprice",
-      "span.apexPriceToPay > span.a-offscreen"
+      "span.apexPriceToPay > span.a-offscreen",
+      "div#corePrice_feature_div span.a-offscreen",
+      "span#price_inside_buybox",
+      "span#newBuyBoxPrice"
     ],
     "image": [
       "img#landingImage",
@@ -38,16 +41,22 @@
     "availability": [
       "div#availability span",
       "div#outOfStock span",
-      "#availability"
+      "#availability",
+      "div#availabilityInsideBuyBox_feature_div",
+      "div#availability span.a-color-success"
     ],
     "brand": [
       "a#bylineInfo",
       "tr.po-brand td.a-span9 span",
-      "div#bylineInfo_feature_div a"
+      "div#bylineInfo_feature_div a",
+      "table#productDetails_detailBullets_sections1 tr:-soup-contains('Brand') td",
+      "div#detailBullets_feature_div li:-soup-contains('Brand') span.a-list-item"
     ],
     "sku": [
       "th.a-color-secondary:-soup-contains('ASIN') + td",
-      "tr:-soup-contains('ASIN') td.a-size-base"
+      "tr:-soup-contains('ASIN') td.a-size-base",
+      "table#productDetails_detailBullets_sections1 tr:-soup-contains('ASIN') td",
+      "div#detailBullets_feature_div li:-soup-contains('ASIN') span.a-list-item"
     ]
   },
   "listing": {
@@ -81,6 +90,30 @@
       "image_attribute": "src",
       "rating": [
         "span.a-icon-alt"
+     ],
+      "rating_count": [
+        "div[data-cy='reviews-block'] span.a-size-mini.puis-normal-weight-text",
+        "span.a-size-mini.puis-normal-weight-text",
+        "a[aria-label*='ratings'] span",
+        "a[aria-label*='ratings']"
+      ],
+      "bought_in_past_month": [
+        "div[data-cy='reviews-block'] span.a-size-base.a-color-secondary",
+        "span.a-size-base.a-color-secondary",
+        "span:-soup-contains('bought in past month')"
+      ],
+      "delivery": [
+        "div.udm-primary-delivery-message div.a-column",
+        "div.udm-primary-delivery-message",
+        "div[data-cy='delivery-block']"
+      ],
+      "ships_to": [
+        "div[data-cy='delivery-recipe'] span.a-size-small.a-color-base",
+        "span.a-size-small.a-color-base",
+        "span:-soup-contains('Ships to')"
+      ],
+      "asin": [
+        "@data-asin"
       ]
     },
     "pagination": {
