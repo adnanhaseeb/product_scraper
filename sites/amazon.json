@@ -1,0 +1,92 @@
+{
+  "name": "amazon",
+  "domains": ["amazon.com", "amazon.co.uk", "amazon.ca", "amazon.de", "amazon.in"],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9"
+  },
+  "rate_limit": {
+    "min_delay": 3.0,
+    "max_delay": 7.0
+  },
+  "product": {
+    "name": [
+      "h1#productTitle span",
+      "span#productTitle",
+      "h1.product-title-word-break"
+    ],
+    "price": [
+      "span.a-price > span.a-offscreen",
+      "span#priceblock_ourprice",
+      "span#priceblock_dealprice",
+      "span.apexPriceToPay > span.a-offscreen"
+    ],
+    "image": [
+      "img#landingImage",
+      "img#imgBlkFront",
+      "div#imageBlock img"
+    ],
+    "image_attribute": "data-old-hires",
+    "description": [
+      "div#feature-bullets ul li span.a-list-item",
+      "div#productDescription p",
+      "div#bookDescription_feature_div"
+    ],
+    "rating": [
+      "span.a-icon-alt",
+      "i.a-icon-star > span.a-icon-alt"
+    ],
+    "availability": [
+      "div#availability span",
+      "div#outOfStock span",
+      "#availability"
+    ],
+    "brand": [
+      "a#bylineInfo",
+      "tr.po-brand td.a-span9 span",
+      "div#bylineInfo_feature_div a"
+    ],
+    "sku": [
+      "th.a-color-secondary:-soup-contains('ASIN') + td",
+      "tr:-soup-contains('ASIN') td.a-size-base"
+    ]
+  },
+  "listing": {
+    "product_links": [
+      "div.s-main-slot div[data-component-type='s-search-result'][data-asin]:not([data-asin='']) h2 a",
+      "div[data-asin]:not([data-asin='']) h2 a.a-link-normal",
+      "div[data-component-type='s-search-result'][data-asin]:not([data-asin='']) a.a-link-normal.s-no-outline",
+      "div.s-result-item h2 a",
+      "li.s-result-item h2 a"
+    ],
+    "card_container_selectors": [
+      "div.s-main-slot div[data-component-type='s-search-result'][data-asin]:not([data-asin=''])",
+      "div[data-component-type='s-search-result'][data-asin]:not([data-asin=''])"
+    ],
+    "card_fields": {
+      "url": [
+        "h2 a.a-link-normal.s-no-outline",
+        "h2 a.a-link-normal"
+      ],
+      "name": [
+        "h2 a span",
+        "h2 span"
+      ],
+      "price": [
+        "span.a-price > span.a-offscreen",
+        "span.a-price-whole"
+      ],
+      "image": [
+        "img.s-image"
+      ],
+      "image_attribute": "src",
+      "rating": [
+        "span.a-icon-alt"
+      ]
+    },
+    "pagination": {
+      "type": "next_link",
+      "next_page_selector": "a.s-pagination-next:not(.s-pagination-disabled)",
+      "max_pages": 20
+    }
+  }
+}
