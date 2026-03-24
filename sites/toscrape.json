@@ -1,0 +1,51 @@
+{
+  "site": "toscrape",
+  "listing": {
+    "product_links": [
+      "article.product_pod h3 a"
+    ],
+    "card_fields": {
+      "name": [
+        "h3 a"
+      ],
+      "price": [
+        "p.price_color"
+      ],
+      "image": [
+        "img"
+      ],
+      "url": [
+        "h3 a"
+      ],
+      "rating": [
+        "p.star-rating"
+      ]
+    },
+    "pagination": {
+      "next_page_selector": [
+        "li.next a"
+      ],
+      "max_pages": 10
+    }
+  },
+  "product": {
+    "name": [
+      "h1"
+    ],
+    "price": [
+      "p.price_color"
+    ],
+    "description": [
+      "article.product_main p"
+    ],
+    "image": [
+      "img.thumbnail"
+    ],
+    "rating": [
+      "p.instock.availability"
+    ],
+    "availability": [
+      "p.instock.availability"
+    ]
+  }
+}

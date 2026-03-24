@@ -1,0 +1,48 @@
+{
+  "site": "ebay",
+  "listing": {
+    "product_links": [
+      "a.s-item__link"
+    ],
+    "card_fields": {
+      "name": [
+        "h3.s-item__title"
+      ],
+      "price": [
+        "span.s-item__price"
+      ],
+      "image": [
+        "img"
+      ],
+      "url": [
+        "a.s-item__link"
+      ]
+    },
+    "pagination": {
+      "next_page_selector": [
+        "a.pagination__next"
+      ],
+      "max_pages": 5
+    }
+  },
+  "product": {
+    "name": [
+      "h1.it-title"
+    ],
+    "price": [
+      "span.vi-VR-cvipPrice"
+    ],
+    "description": [
+      "div.ds_div"
+    ],
+    "image": [
+      "img#icImg"
+    ],
+    "rating": [
+      "div.vi-acc-del-range"
+    ],
+    "availability": [
+      "span.vi-acc-del-range"
+    ]
+  }
+}

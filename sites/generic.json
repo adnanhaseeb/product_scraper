@@ -1,0 +1,77 @@
+{
+  "site": "generic",
+  "listing": {
+    "product_links": [
+      "a.product-link",
+      "a[data-product-id]",
+      "a.item"
+    ],
+    "card_fields": {
+      "name": [
+        "h2.product-title",
+        "h3.product-name",
+        ".product-name",
+        ".product-title"
+      ],
+      "price": [
+        "span.price",
+        "span.product-price",
+        ".price"
+      ],
+      "image": [
+        "img.product-image",
+        "img[alt*='product']",
+        "img"
+      ],
+      "url": [
+        "a.product-link",
+        "a[href]"
+      ]
+    },
+    "pagination": {
+      "next_page_selector": [
+        "a.next",
+        "a[rel='next']",
+        "li.next a"
+      ],
+      "max_pages": 10
+    }
+  },
+  "product": {
+    "name": [
+      "h1.product-title",
+      "h1",
+      ".product-title"
+    ],
+    "price": [
+      "span.price",
+      "span.product-price",
+      ".price"
+    ],
+    "description": [
+      "div.product-description",
+      "div.description",
+      ".product-desc"
+    ],
+    "image": [
+      "img.product-image",
+      "img[alt*='product']",
+      "img.main-image"
+    ],
+    "rating": [
+      "span.rating",
+      "span.stars",
+      ".rating-value"
+    ],
+    "availability": [
+      "span.availability",
+      "span.stock",
+      ".availability-status"
+    ],
+    "brand": [
+      "span.brand",
+      "span.manufacturer",
+      ".brand-name"
+    ]
+  }
+}

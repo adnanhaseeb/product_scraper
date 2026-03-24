@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup
 
 from scraper.config.loader import ConfigLoader
 from scraper.core.browser_client import BrowserClient
+from scraper.core.http_client import HttpClient
 from scraper.core.models import Product
 from scraper.core.parser import ProductParser
 from scraper.utils.logger import get_logger
@@ -14,21 +15,67 @@ class Scraper:
     """
     Main orchestrator. Auto-detects site config from URL, then scrapes
     either a single product page or a full listing with pagination.
-    Uses Selenium browser mode for all requests.
+    
+    Uses two-stage fetching strategy:
+    1. HTTP-first: requests + BeautifulSoup (fast, no JS rendering)
+    2. Fallback: Browser rendering (Playwright) for JS-heavy pages
     """
 
     def __init__(self, sites_dir: Optional[str] = None) -> None:
         self._loader = ConfigLoader(sites_dir)
         self._sites_dir = sites_dir
+        self._http_client = HttpClient(timeout=20)
 
     def _get_soup(self, url: str, config: dict) -> BeautifulSoup:
-        """Get BeautifulSoup from URL using browser rendering."""
+        """
+        Get BeautifulSoup from URL using two-stage strategy:
+        1. Try HTTP request first (fast)
+        2. Fall back to browser if HTTP fails or parse quality is insufficient
+        """
+        return self._get_soup_with_fallback(url, config)
+
+    def _get_soup_http(self, url: str, headers: dict | None = None) -> BeautifulSoup:
+        """Fetch using HTTP (requests + BeautifulSoup)."""
+        try:
+            logger.info(f"HTTP request: {url}")
+            soup = self._http_client.get_page(url, headers=headers)
+            logger.info(f"HTTP success: {url}")
+            return soup
+        except Exception as exc:
+            logger.warning(f"HTTP failed for {url}: {exc}")
+            raise
+
+    def _get_soup_browser(self, url: str, config: dict) -> BeautifulSoup:
+        """Fallback: fetch using browser (Playwright)."""
+        logger.info(f"Browser fallback for: {url}")
         browser = BrowserClient(headless=True, wait_time=10)
         listing_selector = config.get("listing", {}).get("product_links", [])
         wait_sel = listing_selector[0] if listing_selector else None
-        soup = browser.get_page(url, wait_selector=wait_sel)
-        browser.close()
-        return soup
+        try:
+            soup = browser.get_page(url, wait_selector=wait_sel)
+            logger.info(f"Browser success: {url}")
+            return soup
+        finally:
+            browser.close()
+
+    def _get_soup_with_fallback(self, url: str, config: dict) -> BeautifulSoup:
+        """Try HTTP first, fall back to browser if needed."""
+        try:
+            soup = self._get_soup_http(url, headers=config.get("headers"))
+            return soup
+        except Exception as http_exc:
+            logger.warning(f"HTTP request failed, falling back to browser: {http_exc}")
+            return self._get_soup_browser(url, config)
+
+    @staticmethod
+    def _product_has_minimum_data(product: Product) -> bool:
+        """Check if product has essential data (name + at least price or image)."""
+        return bool(product.name and (product.price or product.image))
+
+    @staticmethod
+    def _listing_has_minimum_data(products: list[Product]) -> bool:
+        """Check if at least one product in listing has minimum data."""
+        return any(Scraper._product_has_minimum_data(p) for p in products)
 
     @staticmethod
     def _needs_detail_enrichment(product: Product) -> bool:

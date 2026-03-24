@@ -48,7 +48,16 @@ class ProductParser:
         """Return (product_urls, next_page_url_or_None)."""
         listing_cfg = self._cfg.get("listing", {})
         link_selectors: list[str] = listing_cfg.get("product_links", [])
-        next_sel: Optional[str] = listing_cfg.get("pagination", {}).get("next_page_selector")
+        next_sel_config = listing_cfg.get("pagination", {}).get("next_page_selector")
+        
+        # Handle both string and list formats for next_page_selector
+        next_selectors: list[str] = []
+        if isinstance(next_sel_config, str):
+            next_selectors = [next_sel_config]
+        elif isinstance(next_sel_config, list):
+            next_selectors = next_sel_config
+        elif next_sel_config:
+            next_selectors = [str(next_sel_config)]
 
         urls: list[str] = []
         for sel in link_selectors:
@@ -61,8 +70,8 @@ class ProductParser:
                 break
 
         next_url: Optional[str] = None
-        if next_sel:
-            tag = soup.select_one(next_sel)
+        if next_selectors:
+            tag = self._first_tag(soup, next_selectors)
             if tag:
                 href = tag.get("href")
                 if href and str(href) not in ("#", ""):
