@@ -34,7 +34,13 @@ class Scraper:
     def _needs_detail_enrichment(product: Product) -> bool:
         return any(
             not value
-            for value in (product.price, product.availability, product.brand, product.sku)
+            for value in (
+                product.price,
+                product.availability,
+                product.brand,
+                product.rating,
+                product.description,
+            )
         )
 
     @staticmethod
@@ -45,10 +51,12 @@ class Scraper:
             target.availability = source.availability
         if not target.brand and source.brand:
             target.brand = source.brand
-        if not target.sku and source.sku:
-            target.sku = source.sku
-        if not target.asin and source.asin:
-            target.asin = source.asin
+        if not target.rating and source.rating:
+            target.rating = source.rating
+        if not target.description and source.description:
+            target.description = source.description
+        if not target.image and source.image:
+            target.image = source.image
 
     def scrape_product(self, url: str) -> Product:
         """Scrape a single product detail page."""

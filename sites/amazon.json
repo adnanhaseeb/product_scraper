@@ -51,12 +51,6 @@
       "div#bylineInfo_feature_div a",
       "table#productDetails_detailBullets_sections1 tr:-soup-contains('Brand') td",
       "div#detailBullets_feature_div li:-soup-contains('Brand') span.a-list-item"
-    ],
-    "sku": [
-      "th.a-color-secondary:-soup-contains('ASIN') + td",
-      "tr:-soup-contains('ASIN') td.a-size-base",
-      "table#productDetails_detailBullets_sections1 tr:-soup-contains('ASIN') td",
-      "div#detailBullets_feature_div li:-soup-contains('ASIN') span.a-list-item"
     ]
   },
   "listing": {
@@ -111,9 +105,6 @@
         "div[data-cy='delivery-recipe'] span.a-size-small.a-color-base",
         "span.a-size-small.a-color-base",
         "span:-soup-contains('Ships to')"
-      ],
-      "asin": [
-        "@data-asin"
       ]
     },
     "pagination": {

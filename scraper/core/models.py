@@ -16,8 +16,6 @@ class Product:
     ships_to:     Optional[str] = None
     availability: Optional[str] = None
     brand:        Optional[str] = None
-    asin:         Optional[str] = None
-    sku:          Optional[str] = None
     url:          Optional[str] = None
     site_name:    Optional[str] = None
     scraped_at:   str = field(
@@ -28,4 +26,4 @@ class Product:
         return asdict(self)
 
     def is_valid(self) -> bool:
-        return bool(self.name or self.sku)
+        return bool(self.name or self.url)

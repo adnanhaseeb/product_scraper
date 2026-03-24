@@ -54,7 +54,6 @@ function renderProducts(products, jsonPath) {
     meta.appendChild(createMeta('Bought', item.bought_in_past_month));
     meta.appendChild(createMeta('Delivery', item.delivery));
     meta.appendChild(createMeta('Ships to', item.ships_to));
-    meta.appendChild(createMeta('ASIN', item.asin));
     meta.appendChild(createMeta('Brand', item.brand));
 
     const footer = document.createElement('div');

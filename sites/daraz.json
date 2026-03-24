@@ -1,0 +1,102 @@
+{
+  "name": "daraz",
+  "domains": ["daraz.pk", "www.daraz.pk"],
+  "headers": {
+    "Accept-Language": "en-US,en;q=0.9"
+  },
+  "rate_limit": {
+    "min_delay": 2.0,
+    "max_delay": 5.0
+  },
+  "product": {
+    "name": [
+      "h1.pdp-mod-product-badge-title",
+      "h1"
+    ],
+    "price": [
+      "div.pdp-product-price span",
+      "span.pdp-price",
+      "[class*='pdp-price']"
+    ],
+    "image": [
+      "div.gallery-preview-panel__content img",
+      "img.pdp-mod-common-image",
+      "img"
+    ],
+    "image_attribute": "src",
+    "description": [
+      "div.pdp-product-desc",
+      "div#module_product_detail",
+      "meta[name='description']"
+    ],
+    "rating": [
+      "div.score-average",
+      "span.score-average",
+      "div.pdp-review-summary__score",
+      "span.pdp-review-summary__score"
+    ],
+    "availability": [
+      "span.quantity-content-default",
+      "div.delivery-option-content",
+      "div.pdp-product-quantity",
+      "div.quantity-content-info",
+      "span:-soup-contains('In stock')",
+      "span:-soup-contains('Stock')"
+    ],
+    "brand": [
+      "a.pdp-product-brand__brand-link",
+      "div.pdp-product-brand a",
+      "span:-soup-contains('Brand')"
+    ]
+  },
+  "listing": {
+    "product_links": [
+      "div[data-qa-locator='product-item'] a[href]",
+      "div.Ms6aG a[href]",
+      "div.RfADt a[href]"
+    ],
+    "card_container_selectors": [
+      "div[data-qa-locator='product-item']",
+      "div.Ms6aG"
+    ],
+    "card_fields": {
+      "url": [
+        "div.RfADt a[href]",
+        "div._95X4G a[href]",
+        "a[href]"
+      ],
+      "name": [
+        "div.RfADt a",
+        "a[title]"
+      ],
+      "price": [
+        "span.ooOxS",
+        "div.aBrP0 span"
+      ],
+      "image": [
+        "div.picture-wrapper img",
+        "img[type='product']"
+      ],
+      "image_attribute": "src",
+      "rating": [],
+      "rating_count": [
+        "div.mdmmT span.qzqFw",
+        "span.qzqFw"
+      ],
+      "bought_in_past_month": [
+        "span._1cEkb span"
+      ],
+      "delivery": [
+        "span.ic-dynamic-badge-text"
+      ],
+      "ships_to": [
+        "span.oa6ri"
+      ]
+    },
+    "pagination": {
+      "type": "next_link",
+      "next_page_selector": "li.ant-pagination-next a, a.ant-pagination-next, button.next-btn",
+      "max_pages": 20
+    }
+  }
+}

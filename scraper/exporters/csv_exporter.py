@@ -5,7 +5,7 @@ from pathlib import Path
 from scraper.core.models import Product
 
 FIELD_ORDER = [
-    "name", "price", "brand", "sku", "availability",
+    "name", "price", "brand", "availability",
     "rating", "description", "image", "url", "site_name", "scraped_at",
 ]
 
